@@ -43,6 +43,42 @@ describe("calculateInheritance", () => {
     expect(result.status).toBe("unsupported");
   });
 
+  it.each([2, 3, 4])(
+    "gives %i daughters two-thirds of the estate collectively when there are no sons",
+    (daughterCount) => {
+      const result = calculateInheritance({
+        estateValue: 90,
+        heirs: [
+          { heirId: "son", count: 0 },
+          { heirId: "daughter", count: daughterCount },
+          { heirId: "father", count: 0 },
+          { heirId: "mother", count: 0 },
+          { heirId: "brother", count: 0 },
+          { heirId: "sister", count: 0 },
+        ],
+      });
+
+      expect(result.status).toBe("calculated");
+      if (result.status !== "calculated") {
+        return;
+      }
+
+      const daughterShare = result.shares.find(
+        (share) => share.heirId === "daughter",
+      );
+      expect(daughterShare).toBeDefined();
+      if (!daughterShare) {
+        return;
+      }
+
+      expect(daughterShare.amount * daughterCount).toBeCloseTo(60);
+      expect(result.remainder).toEqual({ numerator: 1, denominator: 3 });
+      expect(daughterShare.share.numerator * daughterCount).toBe(
+        result.totalParts * 2 / 3,
+      );
+    },
+  );
+
   it("reports when no children are selected", () => {
     const result = calculateInheritance({
       estateValue: 100,

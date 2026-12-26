@@ -1,5 +1,14 @@
 import type { CalculationInput, CalculationResult } from "./types";
 
+function greatestCommonDivisor(left: number, right: number): number {
+  let a = left;
+  let b = right;
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+  return a;
+}
+
 export function calculateInheritance(
   input: CalculationInput,
 ): CalculationResult {
@@ -42,14 +51,37 @@ export function calculateInheritance(
   }
 
   const hasSonsAndDaughters = sons > 0 && daughters > 0;
-  const totalParts = hasSonsAndDaughters ? sons * 2 + daughters : childCount;
+  const multipleDaughtersWithoutSons = sons === 0 && daughters > 1;
+  let totalParts: number;
+  let daughterUnits = 1;
+  let remainder = { numerator: 0, denominator: 1 };
+
+  if (multipleDaughtersWithoutSons) {
+    const uncorrectedParts = daughters * 3;
+    if (!Number.isSafeInteger(uncorrectedParts)) {
+      throw new RangeError("The total number of share parts exceeds the safe limit.");
+    }
+    const correctionFactor = greatestCommonDivisor(2, uncorrectedParts);
+    totalParts = uncorrectedParts / correctionFactor;
+    daughterUnits = 2 / correctionFactor;
+    remainder = { numerator: 1, denominator: 3 };
+  } else {
+    totalParts = hasSonsAndDaughters ? sons * 2 + daughters : childCount;
+  }
+
   if (!Number.isSafeInteger(totalParts)) {
     throw new RangeError("The total number of share parts exceeds the safe limit.");
   }
 
   const shares = input.heirs.map(({ heirId, count }) => {
     const unitsPerHeir =
-      count === 0 ? 0 : hasSonsAndDaughters && heirId === "son" ? 2 : 1;
+      count === 0
+        ? 0
+        : multipleDaughtersWithoutSons && heirId === "daughter"
+          ? daughterUnits
+          : hasSonsAndDaughters && heirId === "son"
+            ? 2
+            : 1;
     return {
       heirId,
       count,
@@ -61,7 +93,7 @@ export function calculateInheritance(
   return {
     status: "calculated",
     shares,
-    remainder: { numerator: 0, denominator: 1 },
+    remainder,
     totalParts,
     notes: [
       "This result is limited to cases with sons and/or daughters and no other inheritors.",

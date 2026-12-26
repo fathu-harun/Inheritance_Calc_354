@@ -17,7 +17,7 @@ describe("reference data", () => {
     );
     expect(references[0]).toHaveProperty("hukum");
     expect(references[0]).toMatchObject({
-      source: "النسآء ١١",
+      source: "سورة  النّسآء   : ١١",
       sourceUrl: "https://quran.com/an-nisa?startingVerse=11",
     });
     expect(references[0]).toHaveProperty("pageLine", "");

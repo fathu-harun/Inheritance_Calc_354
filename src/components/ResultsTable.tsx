@@ -1,7 +1,27 @@
 import { STARTER_HEIRS, type HeirCounts } from "../data/heirs";
-import { references } from "../data/references";
 import { calculateInheritance } from "../engine/calculator";
-import { ReferenceDetails } from "./ReferenceDetails";
+import { CalculationExplanation } from "./CalculationExplanation";
+import { ShareFromTotalCell } from "./ShareFromTotalCell";
+
+function greatestCommonDivisor(left: number, right: number): number {
+  let a = left;
+  let b = right;
+  while (b !== 0) {
+    [a, b] = [b, a % b];
+  }
+  return a;
+}
+
+function leastCommonMultiple(values: number[]): number | undefined {
+  if (values.length === 0) {
+    return undefined;
+  }
+
+  return values.reduce(
+    (current, value) => (current / greatestCommonDivisor(current, value)) * value,
+    1,
+  );
+}
 
 interface ResultsTableProps {
   counts: HeirCounts;
@@ -20,15 +40,102 @@ export function ResultsTable({ counts }: ResultsTableProps) {
       id: `${heir.id}-${index + 1}`,
       heirId: heir.id,
       label: `${heir.singularLabel} ${index + 1}`,
+      index: index + 1,
     })),
   );
+  const hideFractionalShareColumn =
+    counts.son > 0 &&
+    STARTER_HEIRS.filter(
+      ({ id }) => id !== "son" && id !== "daughter",
+    ).every(({ id }) => counts[id] === 0);
   const hasSonsAndDaughters = counts.son > 0 && counts.daughter > 0;
-  const dalilOne = hasSonsAndDaughters
-    ? references.find((reference) => reference.dalilNo === "1")
-    : undefined;
+  const totalHeads =
+    inheritors.length + (hasSonsAndDaughters ? counts.son : 0);
   const sharesByHeirId =
     result.status === "calculated"
       ? new Map(result.shares.map((share) => [share.heirId, share]))
+      : undefined;
+  const fractionalShareDenominators =
+    result.status !== "calculated"
+      ? []
+      : counts.son === 0 && counts.daughter > 1
+        ? [3]
+        : result.shares
+            .filter((share) => share.count > 0)
+            .map((share) => share.share.denominator);
+  const commonShareDenominator = leastCommonMultiple(
+    fractionalShareDenominators,
+  );
+  const multiPersonIntegerShare =
+    result.status === "calculated" &&
+    counts.son === 0 &&
+    counts.daughter > 1 &&
+    commonShareDenominator !== undefined
+      ? {
+          peopleCount: counts.daughter,
+          value: (2 * commonShareDenominator) / 3,
+        }
+      : undefined;
+  const integerShareColumnCells = inheritors.flatMap((inheritor, rowIndex) => {
+    if (
+      hideFractionalShareColumn ||
+      (counts.son > 0 &&
+        (inheritor.heirId === "son" || inheritor.heirId === "daughter"))
+    ) {
+      return [];
+    }
+
+    if (
+      multiPersonIntegerShare !== undefined &&
+      inheritor.heirId === "daughter"
+    ) {
+      return inheritor.index === 1
+        ? [
+            {
+              firstRowIndex: rowIndex,
+              rowSpan: multiPersonIntegerShare.peopleCount,
+              value: multiPersonIntegerShare.value,
+            },
+          ]
+        : [];
+    }
+
+    const share = sharesByHeirId?.get(inheritor.heirId)?.share;
+    if (!share || commonShareDenominator === undefined) {
+      return [];
+    }
+
+    return [
+      {
+        firstRowIndex: rowIndex,
+        rowSpan: 1,
+        value:
+          share.numerator *
+          (commonShareDenominator / share.denominator),
+      },
+    ];
+  });
+  const firstInteriorRowIndex = 1;
+  const lastInteriorRowIndex = inheritors.length - 2;
+  const middleIntegerShareTotal = integerShareColumnCells.reduce(
+    (total, cell) => {
+      const includesInteriorRow =
+        cell.rowSpan > 1 ||
+        (firstInteriorRowIndex <= lastInteriorRowIndex &&
+          cell.firstRowIndex >= firstInteriorRowIndex &&
+          cell.firstRowIndex <= lastInteriorRowIndex);
+
+      return includesInteriorRow ? total + cell.value : total;
+    },
+    0,
+  );
+  const showTotalHeadsColumn =
+    multiPersonIntegerShare !== undefined &&
+    multiPersonIntegerShare.peopleCount > 1 &&
+    multiPersonIntegerShare.value < totalHeads;
+  const mergedHeadsColumnValue =
+    showTotalHeadsColumn && multiPersonIntegerShare !== undefined
+      ? leastCommonMultiple([multiPersonIntegerShare.value, totalHeads])
       : undefined;
 
   return (
@@ -75,8 +182,34 @@ export function ResultsTable({ counts }: ResultsTableProps) {
           </caption>
           <thead>
             <tr>
+              <th scope="col"></th>
+              {!hideFractionalShareColumn && (
+                <th scope="col" className="fractional-share-column"></th>
+              )}
+              {!hideFractionalShareColumn && (
+                <th scope="col">LCM among all denominators = {commonShareDenominator}</th>
+              )}
+              {showTotalHeadsColumn && (
+                <th scope="col">Total number of heads = {totalHeads}</th>
+              )}
+              {showTotalHeadsColumn && <th scope="col"></th>}
+            </tr>
+          </thead>
+          <thead>
+            <tr>
               <th scope="col">Inheritor</th>
-              <th scope="col">Share units</th>
+              {!hideFractionalShareColumn && (
+                <th scope="col" className="fractional-share-column">
+                  Share from total (in fractions)
+                </th>
+              )}
+              {!hideFractionalShareColumn && (
+                <th scope="col">Share from total (in whole numbers)</th>
+              )}
+              {showTotalHeadsColumn && (
+                <th scope="col">LCM between previous column and total number of heads</th>
+              )}
+              <th scope="col">Smallest divisible units</th>
             </tr>
           </thead>
           <tbody>
@@ -85,55 +218,53 @@ export function ResultsTable({ counts }: ResultsTableProps) {
               return (
                 <tr key={inheritor.id}>
                   <th scope="row">{inheritor.label}</th>
+                  {!hideFractionalShareColumn && (
+                    <ShareFromTotalCell
+                      heirId={inheritor.heirId}
+                      index={inheritor.index}
+                      counts={counts}
+                      share={share}
+                      isCalculated={result.status === "calculated"}
+                      commonDenominator={commonShareDenominator}
+                    />
+                  )}
+                  {mergedHeadsColumnValue !== undefined &&
+                    multiPersonIntegerShare !== undefined &&
+                    inheritor.heirId === "daughter" &&
+                    inheritor.index === 1 && (
+                      <td rowSpan={multiPersonIntegerShare.peopleCount}>
+                        {mergedHeadsColumnValue}
+                      </td>
+                    )}
                   <td>{share?.numerator ?? "—"}</td>
                 </tr>
               );
             })}
+            <tr>
+              <td></td>
+              {!hideFractionalShareColumn && (
+                <td scope="col">Return to Baitul Mal (رد)</td>
+              )}
+              {!hideFractionalShareColumn && (
+                <td>
+                  {commonShareDenominator === undefined
+                    ? "—"
+                    : `${commonShareDenominator - middleIntegerShareTotal}`}
+                </td>
+              )}
+              {showTotalHeadsColumn &&
+                mergedHeadsColumnValue !== undefined &&
+                multiPersonIntegerShare !== undefined && (
+                  <td>
+                    {mergedHeadsColumnValue / multiPersonIntegerShare.value}
+                  </td>
+                )}
+              <td></td>
+            </tr>
           </tbody>
         </table>
       </div>
-      <section
-        className="calculation-explanation"
-        aria-labelledby="calculation-explanation-title"
-      >
-        <h3 id="calculation-explanation-title">Explanation</h3>
-        {hasSonsAndDaughters && (
-          <>
-            {dalilOne ? (
-              <div
-                className="table-scroll"
-                role="region"
-                aria-label="Dalil no. 1 reference"
-                tabIndex={0}
-              >
-                <table className="reference-table">
-                  <caption className="visually-hidden">
-                    Dalil number 1 with Hukum, source, and explanation
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Dalil no.</th>
-                      <th scope="col">Hukum</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">{dalilOne.dalilNo}</th>
-                      <td>
-                        <ReferenceDetails reference={dalilOne} />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p role="alert">
-                Dalil no. 1 is not available in the reference list.
-              </p>
-            )}
-          </>
-        )}
-      </section>
+      <CalculationExplanation counts={counts} />
     </section>
   );
 }

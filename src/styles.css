@@ -257,6 +257,10 @@ a:focus-visible {
   min-width: 640px;
 }
 
+.results-table .fractional-share-column {
+  width: 113px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -274,6 +278,16 @@ th,
 td {
   padding: 12px 13px;
   border-bottom: 1px solid #edf0ec;
+}
+
+.results-table th,
+.results-table td {
+  border-bottom-color: #c4d0c7;
+}
+
+.results-table th:not(:last-child),
+.results-table td:not(:last-child) {
+  border-right: 1px solid #c4d0c7;
 }
 
 thead th {
