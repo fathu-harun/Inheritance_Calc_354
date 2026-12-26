@@ -253,6 +253,10 @@ a:focus-visible {
   overflow-x: auto;
 }
 
+.results-table {
+  min-width: 640px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -298,7 +302,7 @@ tbody td {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 17px;
+  margin: 17px 0 14px;
   padding: 14px 15px;
   border-radius: 9px;
   color: var(--green-950);
@@ -309,6 +313,27 @@ tbody td {
 
 .total-parts strong {
   font-size: 18px;
+}
+
+.calculation-explanation {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.calculation-explanation h3 {
+  margin: 0 0 9px;
+  color: var(--green-950);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.calculation-explanation > p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
 }
 
 .disclaimer,
@@ -362,96 +387,57 @@ tbody td {
   color: #939d96;
 }
 
-.filter-tabs {
-  display: flex;
-  gap: 5px;
-  padding: 4px;
-  border-radius: 9px;
-  background: #f3f6f2;
+.reference-note {
+  margin: 24px 0 0;
 }
 
-.filter-tab {
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 6px;
-  color: #6e7b73;
-  background: transparent;
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 600;
+.reference-table {
+  min-width: 640px;
 }
 
-.filter-tab.active {
-  color: var(--green-800);
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(23 54 38 / 9%);
+.reference-table th,
+.reference-table td {
+  vertical-align: top;
 }
 
-.reference-group + .reference-group {
-  margin-top: 29px;
-}
-
-.reference-group h2 {
-  margin-bottom: 13px;
-  font-size: 19px;
-}
-
-.reference-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reference-card {
-  padding: 18px;
-  border: 1px solid #e8ede7;
-  border-radius: 10px;
-  background: #fcfdfb;
-}
-
-.reference-kind {
-  color: var(--green-700);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.reference-card h3 {
-  margin: 8px 0;
+.reference-table tbody th {
   color: var(--green-950);
-  font-size: 13px;
-  line-height: 1.45;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.reference-card > p {
-  margin: 0;
+.reference-table tbody td {
+  line-height: 1.6;
+}
+
+.reference-table-scroll .reference-table tbody td:nth-child(4) {
+  min-width: 120px;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.reference-table-scroll .reference-table tbody td:nth-child(3) {
+  text-align: right;
+}
+
+.reference-hukum-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.reference-details > p {
+  margin: 8px 0 0;
   color: #66736c;
   font-size: 12px;
+  font-weight: 400;
   line-height: 1.65;
 }
 
-.topic-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 13px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.topic-list li {
-  padding: 5px 8px;
-  border-radius: 999px;
-  color: #536b5c;
-  background: #edf4ed;
-  font-size: 10px;
-}
-
-.reference-note {
-  margin: 24px 0 0;
+.reference-table a {
+  color: var(--green-700);
+  text-underline-offset: 2px;
 }
 
 .empty-state {
@@ -530,13 +516,6 @@ tbody td {
     max-width: none;
   }
 
-  .filter-tabs {
-    align-self: flex-start;
-  }
-
-  .reference-list {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 420px) {

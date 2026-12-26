@@ -1,6 +1,60 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { calculateInheritance } from "./calculator";
 
 describe("calculateInheritance", () => {
+  it("gives each son twice the units of each daughter when there are no other heirs", () => {
+    const result = calculateInheritance({
+      estateValue: 120,
+      heirs: [
+        { heirId: "son", count: 2 },
+        { heirId: "daughter", count: 3 },
+        { heirId: "father", count: 0 },
+        { heirId: "mother", count: 0 },
+        { heirId: "brother", count: 0 },
+        { heirId: "sister", count: 0 },
+      ],
+    });
+
+    expect(result.status).toBe("calculated");
+    if (result.status !== "calculated") {
+      return;
+    }
+
+    expect(result.totalParts).toBe(7);
+    expect(result.shares.find((share) => share.heirId === "son")).toMatchObject({
+      share: { numerator: 2, denominator: 7 },
+      amount: 120 * 2 / 7,
+    });
+    expect(
+      result.shares.find((share) => share.heirId === "daughter")?.share,
+    ).toEqual({ numerator: 1, denominator: 7 });
+  });
+
+  it("does not claim a result when other inheritors are present", () => {
+    const result = calculateInheritance({
+      estateValue: 100,
+      heirs: [
+        { heirId: "son", count: 1 },
+        { heirId: "daughter", count: 1 },
+        { heirId: "mother", count: 1 },
+      ],
+    });
+
+    expect(result.status).toBe("unsupported");
+  });
+
+  it("reports when no children are selected", () => {
+    const result = calculateInheritance({
+      estateValue: 100,
+      heirs: [
+        { heirId: "son", count: 0 },
+        { heirId: "daughter", count: 0 },
+      ],
+    });
+
+    expect(result.status).toBe("no-heirs");
+  });
+
   it.todo("covers fixed shares and residuary distribution");
   it.todo("covers blocking (Hijab) cases");
   it.todo("covers Awl when assigned shares exceed the estate");

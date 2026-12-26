@@ -24,8 +24,25 @@ export interface HeirShare extends HeirCount {
   amount: number;
 }
 
-export interface CalculationResult {
+export interface CalculatedInheritance {
+  status: "calculated";
   shares: HeirShare[];
   remainder: Fraction;
+  totalParts: number;
   notes: string[];
 }
+
+export interface UnsupportedCalculation {
+  status: "unsupported";
+  message: string;
+}
+
+export interface NoEligibleHeirs {
+  status: "no-heirs";
+  message: string;
+}
+
+export type CalculationResult =
+  | CalculatedInheritance
+  | UnsupportedCalculation
+  | NoEligibleHeirs;
