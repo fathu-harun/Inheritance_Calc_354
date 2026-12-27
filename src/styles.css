@@ -261,6 +261,46 @@ a:focus-visible {
   width: 113px;
 }
 
+.results-table td.fractional-share-column {
+  position: relative;
+  padding-right: 29px;
+}
+
+.share-reference-trigger {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border: 1px solid #c9dbcf;
+  border-radius: 50%;
+  color: var(--green-800);
+  background: #f1f6f1;
+  cursor: help;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.share-reference-tooltip {
+  position: fixed;
+  z-index: 1000;
+  width: max-content;
+  max-width: min(260px, 80vw);
+  padding: 9px 11px;
+  border-radius: 7px;
+  color: #fff;
+  background: var(--green-950);
+  box-shadow: 0 4px 12px rgb(18 57 46 / 18%);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

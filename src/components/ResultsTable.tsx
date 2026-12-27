@@ -1,7 +1,11 @@
 import { STARTER_HEIRS, type HeirCounts } from "../data/heirs";
+import { references } from "../data/references";
 import { calculateInheritance } from "../engine/calculator";
 import { CalculationExplanation } from "./CalculationExplanation";
-import { ShareFromTotalCell } from "./ShareFromTotalCell";
+import {
+  ShareFromTotalCell,
+  ShareReferenceTooltip,
+} from "./ShareFromTotalCell";
 
 function greatestCommonDivisor(left: number, right: number): number {
   let a = left;
@@ -129,6 +133,13 @@ export function ResultsTable({ counts }: ResultsTableProps) {
     },
     0,
   );
+  const returnToBaitulMal =
+    commonShareDenominator === undefined
+      ? undefined
+      : commonShareDenominator - middleIntegerShareTotal;
+  const raddReference = references.find(
+    (reference) => reference.dalilNo === "4",
+  );
   const showTotalHeadsColumn =
     multiPersonIntegerShare !== undefined &&
     multiPersonIntegerShare.peopleCount > 1 &&
@@ -182,17 +193,20 @@ export function ResultsTable({ counts }: ResultsTableProps) {
           </caption>
           <thead>
             <tr>
-              <th scope="col"></th>
+              <td scope="col"></td>
               {!hideFractionalShareColumn && (
-                <th scope="col" className="fractional-share-column"></th>
+                <td scope="col" className="fractional-share-column"></td>
               )}
               {!hideFractionalShareColumn && (
-                <th scope="col">LCM among all denominators = {commonShareDenominator}</th>
+                <td scope="col">LCM among all denominators = {commonShareDenominator}</td>
               )}
               {showTotalHeadsColumn && (
-                <th scope="col">Total number of heads = {totalHeads}</th>
+                <td scope="col">
+                  <p>Total number of heads = {totalHeads} </p> 
+                  <p>LCM between total number of heads ({totalHeads}) and share ({multiPersonIntegerShare?.value}) = {mergedHeadsColumnValue} </p> 
+                </td>
               )}
-              {showTotalHeadsColumn && <th scope="col"></th>}
+              {showTotalHeadsColumn && <td scope="col"></td>}
             </tr>
           </thead>
           <thead>
@@ -207,7 +221,10 @@ export function ResultsTable({ counts }: ResultsTableProps) {
                 <th scope="col">Share from total (in whole numbers)</th>
               )}
               {showTotalHeadsColumn && (
-                <th scope="col">LCM between previous column and total number of heads</th>
+                <th scope="col">
+                  <p>Multiply by {mergedHeadsColumnValue / multiPersonIntegerShare.value}</p>
+                  <p>because LCM ({mergedHeadsColumnValue}) divided by the share ({multiPersonIntegerShare.value}) =  {mergedHeadsColumnValue / multiPersonIntegerShare.value}</p>
+                </th>
               )}
               <th scope="col">Smallest divisible units</th>
             </tr>
@@ -240,27 +257,29 @@ export function ResultsTable({ counts }: ResultsTableProps) {
                 </tr>
               );
             })}
-            <tr>
-              <td></td>
-              {!hideFractionalShareColumn && (
-                <td scope="col">Return to Baitul Mal (رد)</td>
-              )}
-              {!hideFractionalShareColumn && (
-                <td>
-                  {commonShareDenominator === undefined
-                    ? "—"
-                    : `${commonShareDenominator - middleIntegerShareTotal}`}
-                </td>
-              )}
-              {showTotalHeadsColumn &&
-                mergedHeadsColumnValue !== undefined &&
-                multiPersonIntegerShare !== undefined && (
-                  <td>
-                    {mergedHeadsColumnValue / multiPersonIntegerShare.value}
+            {returnToBaitulMal !== undefined &&
+              returnToBaitulMal !== 0 &&
+              !hideFractionalShareColumn && (
+                <tr>
+                  <td></td>
+                  <td className="fractional-share-column">
+                    Return to Baitul Mal (رد)
+                    {raddReference && (
+                      <ShareReferenceTooltip reference={raddReference} />
+                    )}
                   </td>
-                )}
-              <td></td>
-            </tr>
+                  <td>{returnToBaitulMal}</td>
+                  {showTotalHeadsColumn &&
+                    mergedHeadsColumnValue !== undefined &&
+                    multiPersonIntegerShare !== undefined && (
+                      <td>
+                        {mergedHeadsColumnValue /
+                          multiPersonIntegerShare.value}
+                      </td>
+                    )}
+                  <td></td>
+                </tr>
+              )}
           </tbody>
         </table>
       </div>
