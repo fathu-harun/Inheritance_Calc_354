@@ -441,6 +441,23 @@ tbody td {
   color: #939d96;
 }
 
+.reference-export-button {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--green-800);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.reference-export-button:hover {
+  background: var(--green-700);
+}
+
 .reference-note {
   margin: 24px 0 0;
 }

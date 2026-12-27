@@ -126,6 +126,10 @@ function normalizeSavedReference(
   };
 }
 
+function escapeCsvField(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
 export function ReferencesPage() {
   const [query, setQuery] = useState("");
   const [savedReferences, setSavedReferences] =
@@ -137,6 +141,7 @@ export function ReferencesPage() {
   const [dropTargetDalilNo, setDropTargetDalilNo] = useState<string | null>(
     null,
   );
+  const [exportError, setExportError] = useState<string | null>(null);
   const allReferences = savedReferences.items;
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredReferences = useMemo(
@@ -303,6 +308,52 @@ export function ReferencesPage() {
     setDropTargetDalilNo(dalilNo);
   }
 
+  function handleExportReferences() {
+    const csvRows = allReferences.map((reference) => {
+      const source = reference.sourceUrl
+        ? reference.source && reference.source !== reference.sourceUrl
+          ? `${reference.sourceUrl}, ${reference.source}`
+          : reference.sourceUrl
+        : reference.source;
+
+      return [
+        reference.dalilNo,
+        reference.keteranganHukum,
+        reference.hukum,
+        source,
+        reference.pageLine,
+      ];
+    });
+    const csvContent = `\uFEFFDalil no.,"Keterangan Hukum",Hukum,Source,"Page, Line"\r\n${csvRows
+      .map((row) => row.map(escapeCsvField).join(","))
+      .join("\r\n")}\r\n`;
+
+    let downloadUrl: string | null = null;
+    let downloadLink: HTMLAnchorElement | null = null;
+    try {
+      const blob = new Blob([csvContent], {
+        type: "text/csv;charset=utf-8",
+      });
+      downloadUrl = URL.createObjectURL(blob);
+      downloadLink = document.createElement("a");
+      downloadLink.href = downloadUrl;
+      downloadLink.download = "references.csv";
+      document.body.append(downloadLink);
+      downloadLink.click();
+      setExportError(null);
+    } catch {
+      setExportError(
+        "The CSV export could not be started. Check your browser download settings.",
+      );
+    } finally {
+      downloadLink?.remove();
+      if (downloadUrl) {
+        const exportedUrl = downloadUrl;
+        window.setTimeout(() => URL.revokeObjectURL(exportedUrl), 0);
+      }
+    }
+  }
+
   function handleAddReference(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -374,7 +425,19 @@ export function ReferencesPage() {
               onChange={(event) => setQuery(event.currentTarget.value)}
             />
           </label>
+          <button
+            className="reference-export-button"
+            type="button"
+            onClick={handleExportReferences}
+          >
+            Export CSV
+          </button>
         </div>
+        {exportError && (
+          <p className="reference-form-error" role="alert">
+            {exportError}
+          </p>
+        )}
         <h2 id="reference-list-title" className="visually-hidden">
           Reference table
         </h2>
