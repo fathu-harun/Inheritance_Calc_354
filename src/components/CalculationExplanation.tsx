@@ -12,11 +12,15 @@ export function CalculationExplanation({
   const hasSonsAndDaughters = counts.son > 0 && counts.daughter > 0;
   const hasMultipleDaughtersWithoutSons =
     counts.son === 0 && counts.daughter > 1;
+  const hasSingleDaughterWithoutSons =
+    counts.son === 0 && counts.daughter === 1;
   const dalilNo = hasSonsAndDaughters
     ? "1"
     : hasMultipleDaughtersWithoutSons
       ? "2"
-      : undefined;
+      : hasSingleDaughterWithoutSons
+        ? "3"
+        : undefined;
   const dalil = dalilNo
     ? references.find((reference) => reference.dalilNo === dalilNo)
     : undefined;
@@ -27,7 +31,6 @@ export function CalculationExplanation({
       aria-labelledby="calculation-explanation-title"
     >
       <h3 id="calculation-explanation-title">Explanation</h3>
-      {hasMultipleDaughtersWithoutSons}
       {dalilNo !== undefined && (
         <>
           {dalil ? (

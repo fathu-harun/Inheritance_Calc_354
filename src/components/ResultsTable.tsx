@@ -119,24 +119,14 @@ export function ResultsTable({ counts }: ResultsTableProps) {
       },
     ];
   });
-  const firstInteriorRowIndex = 1;
-  const lastInteriorRowIndex = inheritors.length - 2;
-  const middleIntegerShareTotal = integerShareColumnCells.reduce(
-    (total, cell) => {
-      const includesInteriorRow =
-        cell.rowSpan > 1 ||
-        (firstInteriorRowIndex <= lastInteriorRowIndex &&
-          cell.firstRowIndex >= firstInteriorRowIndex &&
-          cell.firstRowIndex <= lastInteriorRowIndex);
-
-      return includesInteriorRow ? total + cell.value : total;
-    },
+  const integerShareTotal = integerShareColumnCells.reduce(
+    (total, cell) => total + cell.value,
     0,
   );
   const returnToBaitulMal =
     commonShareDenominator === undefined
       ? undefined
-      : commonShareDenominator - middleIntegerShareTotal;
+      : commonShareDenominator - integerShareTotal;
   const raddReference = references.find(
     (reference) => reference.dalilNo === "4",
   );

@@ -43,6 +43,28 @@ describe("calculateInheritance", () => {
     expect(result.status).toBe("unsupported");
   });
 
+  it("gives a single daughter half the estate when there are no sons", () => {
+    const result = calculateInheritance({
+      estateValue: 100,
+      heirs: [
+        { heirId: "son", count: 0 },
+        { heirId: "daughter", count: 1 },
+      ],
+    });
+
+    expect(result.status).toBe("calculated");
+    if (result.status !== "calculated") {
+      return;
+    }
+
+    expect(result.totalParts).toBe(2);
+    expect(result.shares.find((share) => share.heirId === "daughter")).toMatchObject({
+      share: { numerator: 1, denominator: 2 },
+      amount: 50,
+    });
+    expect(result.remainder).toEqual({ numerator: 1, denominator: 2 });
+  });
+
   it.each([2, 3, 4])(
     "gives %i daughters two-thirds of the estate collectively when there are no sons",
     (daughterCount) => {

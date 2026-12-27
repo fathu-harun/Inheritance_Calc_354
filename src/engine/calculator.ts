@@ -52,6 +52,7 @@ export function calculateInheritance(
 
   const hasSonsAndDaughters = sons > 0 && daughters > 0;
   const multipleDaughtersWithoutSons = sons === 0 && daughters > 1;
+  const singleDaughterWithoutSons = sons === 0 && daughters === 1;
   let totalParts: number;
   let daughterUnits = 1;
   let remainder = { numerator: 0, denominator: 1 };
@@ -65,6 +66,9 @@ export function calculateInheritance(
     totalParts = uncorrectedParts / correctionFactor;
     daughterUnits = 2 / correctionFactor;
     remainder = { numerator: 1, denominator: 3 };
+  } else if (singleDaughterWithoutSons) {
+    totalParts = 2;
+    remainder = { numerator: 1, denominator: 2 };
   } else {
     totalParts = hasSonsAndDaughters ? sons * 2 + daughters : childCount;
   }
